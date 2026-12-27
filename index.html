@@ -785,29 +785,33 @@
       document.getElementById("selfiePreview").innerHTML = "<span>Vista previa de selfie</span>";
       document.getElementById("cedulaPreview").innerHTML = "<span>Vista previa de cédula</span>";
     });
+document.getElementById("regForm").addEventListener("submit", e => {
+  e.preventDefault();
+  if (!acceptTerms.checked) {
+    alert("Debes leer y aceptar el contrato antes de confirmar tu registro.");
+    contractModal.classList.add("open");
+    return;
+  }
+  saveDraft();
+  const val = id => {
+    const el = document.getElementById(id);
+    return el ? el.value.trim() : "";
+  };
+  const lines = [
+    "*FICHA DE REGISTRO - 16:3 ($0 INVERSIÓN)*",
+    "Nombre: " + (val("fullName") || "No indicado"),
+    "Cédula: " + (val("cedula") || "No indicado"),
+    "Celular: " + (val("phoneMain") || "No indicado"),
+    "Secundario: " + (val("phoneAlt") || "N/A"),
+    "Dirección: " + (val("addressExact") || "No indicado"),
+    "GPS: " + (val("gpsLocation") || "No capturado"),
+    "Contrato: ACEPTADO",
+    "Nota: Adjuntar selfie y foto de cédula en este chat."
+  ];
+  const url = "https://wa.me/584124953662?text=" + encodeURIComponent(lines.join("\n"));
+  window.location.href = url;
+});
 
-    document.getElementById("regForm").addEventListener("submit", e => {
-      e.preventDefault();
-      if (!acceptTerms.checked) {
-        alert("Debes leer y aceptar el contrato antes de confirmar tu registro.");
-        contractModal.classList.add("open");
-        return;
-      }
-      saveDraft();
-      const lines = [
-        "*FICHA DE REGISTRO — 16:3 ($0 INVERSIÓN)*",
-        "Nombre: " + document.getElementById("fullName").value.trim(),
-        "Cédula: " + document.getElementById("cedula").value.trim(),
-        "Celular: " + document.getElementById("phoneMain").value.trim(),
-        "Secundario: " + (document.getElementById("phoneAlt").value.trim() || "N/A"),
-        "Dirección: " + document.getElementById("addressExact").value.trim(),
-        "GPS: " + (document.getElementById("gpsLocation").value.trim() || "No capturado"),
-        "Contrato: ACEPTADO",
-        "Nota: Adjuntar selfie y foto de cédula en este chat."
-      ];
-      const url = `https://wa.me/${WA_PHONE}?text=${encodeURIComponent(lines.join("\n"))}`;
-      window.open(url, "_blank", "noopener");
-    });
 
     loadDraft();
   </script>
