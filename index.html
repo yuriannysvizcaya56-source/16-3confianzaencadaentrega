@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>16:3 — Confianza en cada entrega</title>
+  <link rel="icon" type="image/png" href="./1798377174585.png" />
+  <style>
+    :root {
+      --bg-lilac: #f3ebff;
+      --bg-soft: #faf5ff;
+      --purple-dark: #4c1d95;
+      --purple-main: #7e22ce;
+      --purple-mid: #a855f7;
+      --lilac-border: #d8b4fe;
+      --fuchsia: #db2777;
+      --fuchsia-soft: #fce7f3;
+      --card-bg: #ffffff;
+      --text-main: #2e1065;
+      --text-muted: #6b21a8;
+      --shadow: 0 10px 28px rgba(126, 34, 206, 0.12);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: linear-gradient(180deg, #f3ebff 0%, #faf5ff 45%, #fff5fb 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: rgba(243, 235, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--lilac-border);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .menu-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 1.5px solid var(--lilac-border);
+      background: #fff;
+      color: var(--purple-main);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(126, 34, 206, 0.08);
+    }
+    .brand-mini { display: flex; align-items: center; gap: 10px; }
+    .logo-circle {
+      border-radius: 50%;
+      object-fit: cover;
+      background: #f3ebff;
+      border: 3px solid #d8b4fe;
+      box-shadow: 0 8px 20px rgba(126, 34, 206, 0.16);
+      display: block;
+    }
+    .logo-sm { width: 46px; height: 46px; border-width: 2.5px; }
+    .logo-lg { width: 128px; height: 128px; }
+    .brand-title { font-weight: 800; font-size: 1rem; color: var(--purple-dark); }
+    .brand-sub { font-size: 0.78rem; color: var(--fuchsia); font-weight: 600; }
+
+    .pill-zero {
+      background: linear-gradient(135deg, var(--purple-main), var(--fuchsia));
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 7px 13px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(219, 39, 119, 0.22);
+    }
+
+    /* Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(46, 16, 101, 0.35);
+      z-index: 60;
+      display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: min(320px, 86vw);
+      height: 100vh;
+      background: #fff;
+      z-index: 70;
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      border-right: 2px solid var(--lilac-border);
+      overflow-y: auto;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid #f3e8ff; }
+    .nav-list { display: flex; flex-direction: column; gap: 6px; }
+    .nav-btn {
+      text-align: left;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      background: var(--bg-soft);
+      color: var(--purple-dark);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .nav-btn:hover, .nav-btn.active {
+      background: linear-gradient(135deg, #f3e8ff, #fce7f3);
+      border-color: var(--lilac-border);
+      color: var(--fuchsia);
+    }
+
+    /* Layout */
+    .container { max-width: 1040px; margin: 0 auto; padding: 22px 16px 64px; display: flex; flex-direction: column; gap: 26px; }
+    .card {
+      background: var(--card-bg);
+      border: 1.5px solid #ead8ff;
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 22px;
+      align-items: center;
+      background: linear-gradient(135deg, #ffffff 0%, #f5eaff 58%, #ffeaf6 100%);
+    }
+    @media (max-width: 680px) { .hero { grid-template-columns: 1fr; text-align: center; justify-items: center; } }
+    h1 { font-size: clamp(1.6rem, 3.2vw, 2.3rem); color: var(--purple-dark); line-height: 1.18; }
+    h2 { font-size: 1.35rem; color: var(--purple-dark); margin-bottom: 10px; }
+    h3 { font-size: 1.08rem; color: var(--purple-main); margin-bottom: 6px; }
+    .lead { color: var(--text-muted); margin-top: 8px; font-size: 1rem; }
+
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--purple-main), var(--fuchsia)); color: #fff; }
+    .btn-soft { background: #f3e8ff; color: var(--purple-dark); border: 1px solid var(--lilac-border); }
+    .btn-wa { background: #16a34a; color: #fff; }
+
+    /* Delivery boxes showcase */
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .delivery-card {
+      background: linear-gradient(180deg, #faf5ff, #fff5fb);
+      border: 1.5px solid #e9d5ff;
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .box-art {
+      height: 112px;
+      border-radius: 14px;
+      background: radial-gradient(circle at top right, #fbcfe8, #e9d5ff 60%, #ddd6fe);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: var(--purple-dark);
+      font-size: 1rem;
+      border: 1px dashed var(--purple-mid);
+    }
+    .tag {
+      display: inline-block;
+      background: var(--fuchsia-soft);
+      color: var(--fuchsia);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    /* Steps */
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 10px; }
+    .step { background: var(--bg-soft); border: 1px solid #e9d5ff; border-radius: 16px; padding: 14px; }
+    .step-num {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--purple-main); color: #fff; font-weight: 800;
+      display: grid; place-items: center; font-size: 0.85rem; margin-bottom: 8px;
+    }
+
+    /* Forms */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-weight: 700; font-size: 0.88rem; color: var(--purple-dark); }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1.5px solid #d8b4fe;
+      background: #fff;
+      color: var(--text-main);
+      font-size: 0.94rem;
+    }
+    .preview-box {
+      margin-top: 8px;
+      min-height: 110px;
+      border: 1.5px dashed var(--purple-mid);
+      border-radius: 14px;
+      background: #faf5ff;
+      display: grid;
+      place-items: center;
+      padding: 8px;
+      overflow: hidden;
+    }
+    .preview-box img { max-height: 160px; max-width: 100%; border-radius: 10px; object-fit: cover; }
+
+    /* Box catalog & calculator */
+    .box-card { border: 1.5px solid #e9d5ff; border-radius: 18px; padding: 18px; background: #fff; display: flex; flex-direction: column; gap: 10px; }
+    .price-line { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge-sale { background: #f3e8ff; color: var(--purple-dark); padding: 5px 11px; border-radius: 10px; font-weight: 700; font-size: 0.86rem; }
+    .badge-comm { background: #fce7f3; color: var(--fuchsia); padding: 5px 11px; border-radius: 10px; font-weight: 800; font-size: 0.86rem; }
+    .items-list { padding-left: 18px; font-size: 0.91rem; color: #3b0764; }
+
+    .calc-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.92rem; }
+    .calc-table th, .calc-table td { padding: 10px; border-bottom: 1px solid #f3e8ff; text-align: left; }
+    .calc-table th { color: var(--purple-dark); background: #faf5ff; }
+    .qty-input { width: 72px; padding: 6px 8px; border-radius: 8px; border: 1.5px solid #d8b4fe; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .filter-chip { padding: 8px 14px; border-radius: 999px; border: 1.5px solid #d8b4fe; background: #fff; color: var(--purple-dark); font-weight: 700; cursor: pointer; }
+    .filter-chip.active { background: var(--purple-main); color: #fff; border-color: var(--purple-main); }
+
+    /* Modal Contrato */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(46, 16, 101, 0.55); z-index: 90; display: none; place-items: center; padding: 16px; }
+    .modal-backdrop.open { display: grid; }
+    .modal-card { background: #fff; max-width: 680px; width: 100%; max-height: 88vh; overflow-y: auto; border-radius: 22px; padding: 24px; border: 2px solid var(--lilac-border); }
+    .contract-box { background: #faf5ff; border: 1px solid #e9d5ff; border-radius: 14px; padding: 16px; font-size: 0.92rem; margin: 14px 0; }
+    .notice-warn { background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; padding: 12px 14px; border-radius: 12px; font-size: 0.88rem; font-weight: 600; margin-top: 10px; }
+    .status-ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 10px 14px; border-radius: 12px; font-size: 0.88rem; font-weight: 700; margin-top: 10px; display: none; }
+    .footer { text-align: center; color: var(--text-muted); font-size: 0.86rem; padding: 16px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" id="openDrawerBtn" aria-label="Abrir menú">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <div class="brand-mini">
+        <img src="./1798377174585.png" alt="Logo 16:3 Confianza en cada entrega" class="logo-circle logo-sm" />
+        <div>
+          <div class="brand-title">16:3</div>
+          <div class="brand-sub">Confianza en cada entrega</div>
+        </div>
+      </div>
+    </div>
+    <span class="pill-zero">$0 Inversión Inicial</span>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer" aria-label="Menú principal">
+    <div class="drawer-head">
+      <img src="./1798377174585.png" alt="Logo circular 16:3" class="logo-circle logo-sm" />
+      <div>
+        <div class="brand-title">16:3 — Aragua y Caracas</div>
+        <div class="brand-sub">Menú de vendedoras</div>
+      </div>
+    </div>
+    <nav class="nav-list">
+      <button class="nav-btn" data-target="registro">Registrarme</button>
+      <button class="nav-btn" data-target="guia">Ver guía de mi caja</button>
+      <button class="nav-btn" data-target="informacion">Información</button>
+      <button class="nav-btn" data-target="quienes-somos">Quiénes somos</button>
+      <button class="nav-btn" data-target="contenido-cajas">Ver contenido de las cajas</button>
+      <button class="nav-btn" data-target="productos">Productos disponibles</button>
+    </nav>
+  </aside>
+
+  <main class="container">
+    <!-- Bienvenida -->
+    <section class="card hero" id="inicio">
+      <img src="./1798377174585.png" alt="Logo circular 16:3 en fondo lila claro" class="logo-circle logo-lg" />
+      <div>
+        <span class="tag">Aragua y Caracas • $0 de inversión inicial</span>
+        <h1>Bienvenida a 16:3 — Confianza en cada entrega</h1>
+        <p class="lead">
+          Empieza a vender cajas surtidas y productos de alta rotación con <strong>$0 de inversión inicial</strong>.
+          Recibes tu caja, vendes, cobras tu comisión y entregas cuentas claras.
+        </p>
+        <div class="cta-row">
+          <button class="btn btn-primary" onclick="goToSection('registro')">Registrarme ahora</button>
+          <button class="btn btn-soft" onclick="goToSection('contenido-cajas')">Ver contenido de las cajas</button>
+          <a class="btn btn-wa" href="https://wa.me/584124953662" target="_blank" rel="noopener">WhatsApp 0412-4953662</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Entregas ilustrativas -->
+    <section class="card">
+      <h2>Entregas reales y presentación cuidada</h2>
+      <p class="lead">Cajas selladas, revisadas y listas para trabajar en consignación.</p>
+      <div class="grid-3" style="margin-top:14px;">
+        <div class="delivery-card">
+          <div class="box-art">Caja Max • 20 pzas</div>
+          <strong>Entrega en La Victoria / Maracay</strong>
+          <p style="font-size:0.88rem;color:var(--text-muted);">Maquillaje, perfumes, lencería de hogar y accesorios listos para vender.</p>
+        </div>
+        <div class="delivery-card">
+          <div class="box-art">Maquillaje • 28 pzas</div>
+          <strong>Ruta Caracas y valles</strong>
+          <p style="font-size:0.88rem;color:var(--text-muted);">Labiales, gloss, rubores y correctores de rápida salida.</p>
+        </div>
+        <div class="delivery-card">
+          <div class="box-art">Sábanas &amp; Perfumes</div>
+          <strong>Despacho coordinado</strong>
+          <p style="font-size:0.88rem;color:var(--text-muted);">Sets de hogar y fragancias empacadas con protección.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Plan y procedimiento -->
+    <section class="card" id="informacion">
+      <h2>Plan, meta y procedimiento ($0 inversión)</h2>
+      <p class="lead">
+        Nuestra meta es crear una red de vendedoras confiables en Aragua y Caracas con respaldo real,
+        sin exigir capital inicial para arrancar.
+      </p>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>Registro y verificación</h3>
+          <p style="font-size:0.88rem;">Completa tus datos, GPS, selfie, cédula y acepta el contrato.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>Asignación de caja</h3>
+          <p style="font-size:0.88rem;">Coordina por WhatsApp tu caja con $0 de inversión inicial.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>Venta y comisión</h3>
+          <p style="font-size:0.88rem;">Vende al precio estimado y conserva tu comisión acordada.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <h3>Cierre y reposición</h3>
+          <p style="font-size:0.88rem;">Reporta ventas, liquida lo vendido y solicita tu próxima caja.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Registro -->
+    <section class="card" id="registro">
+      <h2>Registro de vendedoras</h2>
+      <p class="lead">
+        Tus datos se conservan en el navegador al abrir y aceptar el contrato para que confirmes sin volver a escribir.
+      </p>
+      <form id="regForm" style="margin-top:16px;">
+        <div class="form-grid">
+          <div class="field">
+            <label for="fullName">Nombres y apellidos completos *</label>
+            <input type="text" id="fullName" required placeholder="Ej. María Fernanda Pérez" />
+          </div>
+          <div class="field">
+            <label for="cedula">Cédula *</label>
+            <input type="text" id="cedula" required placeholder="Ej. V-28123456" />
+          </div>
+          <div class="field">
+            <label for="phoneMain">Número de celular (+58) *</label>
+            <input type="tel" id="phoneMain" required placeholder="04120000000" />
+          </div>
+          <div class="field">
+            <label for="phoneAlt">Número secundario</label>
+            <input type="tel" id="phoneAlt" placeholder="04140000000 / familiar" />
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="addressExact">Dirección exacta *</label>
+            <input type="text" id="addressExact" required placeholder="Sector, calle, casa/edificio, punto de referencia" />
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="gpsLocation">Dirección en tiempo real (GPS)</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="text" id="gpsLocation" readonly placeholder="Presiona obtener GPS para capturar coordenadas" style="flex:1;min-width:220px;" />
+              <button type="button" class="btn btn-soft" id="gpsBtn">Obtener GPS</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="selfieInput">Selfie *</label>
+            <input type="file" id="selfieInput" accept="image/*" capture="user" required />
+            <div class="preview-box" id="selfiePreview"><span>Vista previa de selfie</span></div>
+          </div>
+          <div class="field">
+            <label for="cedulaInput">Foto de la cédula *</label>
+            <input type="file" id="cedulaInput" accept="image/*" capture="environment" required />
+            <div class="preview-box" id="cedulaPreview"><span>Vista previa de cédula</span></div>
+          </div>
+        </div>
+        <div style="margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;">
+          <label style="display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;">
+            <input type="checkbox" id="acceptTerms" />
+            Acepto los términos y condiciones (contrato de consignación)
+          </label>
+          <button type="button" class="btn btn-soft" id="openContractBtn">Leer contrato (PDF)</button>
+        </div>
+
+        <div class="status-ok" id="contractStatus">Contrato aceptado y guardado en tu registro local.</div>
+        <div class="notice-warn">
+          Recordatorio: WhatsApp no adjunta fotos automáticamente desde el enlace. Al abrir el chat con 0412-4953662, adjunta tu selfie y foto de cédula.
+        </div>
+
+        <div class="cta-row">
+          <button type="submit" class="btn btn-primary">Confirmar y enviar ficha por WhatsApp</button>
+          <button type="button" class="btn btn-soft" id="clearDraftBtn">Limpiar borrador</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Guía y calculadora -->
+    <section class="card" id="guia">
+      <h2>Guía de mi caja y calculadora de comisión</h2>
+      <p class="lead">Simula cuántas cajas deseas mover y mira tu comisión estimada como vendedora.</p>
+      <div style="overflow-x:auto;">
+        <table class="calc-table">
+          <thead>
+            <tr>
+              <th>Caja</th>
+              <th>Piezas</th>
+              <th>Venta estimada</th>
+              <th>Comisión vendedora</th>
+              <th>Cantidad</th>
+              <th>Subtotal comisión</th>
+            </tr>
+          </thead>
+          <tbody id="calcBody"></tbody>
+        </table>
+      </div>
+      <div class="price-line" style="margin-top:14px;">
+        <span class="badge-sale" id="totalPiezas">Total piezas: 0</span>
+        <span class="badge-sale" id="totalVenta">Venta estimada: $0.00</span>
+        <span class="badge-comm" id="totalComision">Tu comisión estimada: $0.00</span>
+      </div>
+    </section>
+
+    <!-- Contenido de las 4 cajas -->
+    <section class="card" id="contenido-cajas">
+      <h2>Ver contenido de las cajas</h2>
+      <div class="grid-2" id="boxesGrid"></div>
+    </section>
+
+    <!-- Productos disponibles -->
+    <section class="card" id="productos">
+      <h2>Productos disponibles</h2>
+      <div class="filters" id="productFilters"></div>
+      <div class="grid-3" id="productsGrid"></div>
+    </section>
+
+    <!-- Quiénes somos -->
+    <section class="card" id="quienes-somos">
+      <h2>Quiénes somos</h2>
+      <p class="lead">
+        <strong>16:3 — Confianza en cada entrega</strong> es un emprendimiento de distribución y consignación en
+        <strong>Aragua y Caracas</strong>. Trabajamos con acuerdos claros, acompañamiento cercano y atención directa
+        por WhatsApp al <strong>0412-4953662</strong>.
+      </p>
+    </section>
+  </main>
+
+  <!-- Modal Contrato -->
+  <div class="modal-backdrop" id="contractModal" role="dialog" aria-modal="true" aria-labelledby="contractTitle">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <h2 id="contractTitle" style="margin:0;">Contrato de Consignación — 16:3</h2>
+        <button type="button" class="btn btn-soft" id="closeContractBtn">Cerrar</button>
+      </div>
+      <div class="contract-box" id="contractContent">
+        <p><strong>Cláusula 1 — Objeto:</strong> Entrega de cajas en consignación con $0 de inversión inicial.</p>
+        <p><strong>Cláusula 2 — Identidad:</strong> La vendedora entrega cédula, selfie, teléfonos y ubicación verificable.</p>
+        <p><strong>Cláusula 3 — Comisión:</strong> La vendedora percibe la comisión establecida en la guía de cada caja.</p>
+        <p><strong>Cláusula 4 — Custodia y rendición:</strong> Responsabilidad sobre el inventario recibido hasta su liquidación o devolución íntegra.</p>
+        <p><strong>Cláusula 5 — Vigencia:</strong> Aceptación electrónica válida para iniciar operaciones en Aragua y Caracas.</p>
+      </div>
+      <div class="cta-row">
+        <button type="button" class="btn btn-primary" id="acceptContractBtn">Aceptar contrato y volver al registro</button>
+        <button type="button" class="btn btn-soft" id="printContractBtn">Guardar / Imprimir PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    16:3 — Confianza en cada entrega • WhatsApp 0412-4953662
+  </footer>
+
+  <script>
+    const WA_PHONE = "584124953662";
+    const STORAGE_KEY = "registro_163_vendedora_v1";
+
+    const BOXES = [
+      {
+        id: "max",
+        name: "Caja Max",
+        pieces: 20,
+        sale: 141.00,
+        commission: 35.00,
+        tag: "Más completa",
+        items: [
+          "3 Labial Hot Lips - Huxiabeauty",
+          "2 Lip Gloss con llavero",
+          "1 Rubor líquido e.l.f.",
+          "1 Primer + Corrector Sheglam",
+          "3 Perfume Colección 35 ml",
+          "1 Perfume Jean Pablo Gioutiner Collection 50 ml",
+          "1 Perfume Pink in Sweet Fiesta 300 ml",
+          "2 Toallas de baño",
+          "2 Medias Pack (3)",
+          "1 Set de sábanas",
+          "1 Cobijas",
+          "1 Cortinas de baño",
+          "1 Almohadas (dos)"
+        ]
+      },
+      {
+        id: "maquillaje",
+        name: "Caja Maquillaje",
+        pieces: 28,
+        sale: 95.00,
+        commission: 24.00,
+        tag: "Alta rotación",
+        items: ["Labiales mate y brillo", "Gloss con llavero", "Rubores líquidos", "Correctores y primers", "Sombras y delineadores"]
+      },
+      {
+        id: "sabanas",
+        name: "Caja Sábanas",
+        pieces: 19,
+        sale: 118.00,
+        commission: 28.00,
+        tag: "Hogar",
+        items: ["Sets de sábanas", "Fundas adicionales", "Toallas de baño", "Cobijas ligeras", "Cortinas de baño"]
+      },
+      {
+        id: "perfumes",
+        name: "Caja Perfumes",
+        pieces: 20,
+        sale: 112.00,
+        commission: 27.00,
+        tag: "Fragancias",
+        items: ["Perfumes colección 35 ml", "Presentaciones 50 ml", "Body splash / perfumes 300 ml", "Estuches para regalo"]
+      }
+    ];
+
+    const PRODUCTS = [
+      { name: "Labial Hot Lips - Huxiabeauty", cat: "Maquillaje", box: "Caja Max / Maquillaje" },
+      { name: "Lip Gloss con llavero", cat: "Maquillaje", box: "Caja Max / Maquillaje" },
+      { name: "Rubor líquido e.l.f.", cat: "Maquillaje", box: "Caja Max / Maquillaje" },
+      { name: "Primer + Corrector Sheglam", cat: "Maquillaje", box: "Caja Max / Maquillaje" },
+      { name: "Perfume Colección 35 ml", cat: "Perfumes", box: "Caja Max / Perfumes" },
+      { name: "Perfume Jean Pablo Gioutiner 50 ml", cat: "Perfumes", box: "Caja Max / Perfumes" },
+      { name: "Perfume Pink in Sweet Fiesta 300 ml", cat: "Perfumes", box: "Caja Max / Perfumes" },
+      { name: "Set de sábanas + Cobijas", cat: "Hogar", box: "Caja Max / Sábanas" },
+      { name: "Toallas de baño + Cortinas de baño", cat: "Hogar", box: "Caja Max / Sábanas" },
+      { name: "Medias Pack (3) + Almohadas (dos)", cat: "Hogar", box: "Caja Max" }
+    ];
+
+    const drawer = document.getElementById("drawer");
+    const backdrop = document.getElementById("drawerBackdrop");
+    document.getElementById("openDrawerBtn").addEventListener("click", () => {
+      drawer.classList.add("open");
+      backdrop.classList.add("open");
+    });
+    function closeDrawer() {
+      drawer.classList.remove("open");
+      backdrop.classList.remove("open");
+    }
+    backdrop.addEventListener("click", closeDrawer);
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        closeDrawer();
+        goToSection(btn.dataset.target);
+      });
+    });
+    function goToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    const boxesGrid = document.getElementById("boxesGrid");
+    const calcBody = document.getElementById("calcBody");
+    BOXES.forEach(box => {
+      const card = document.createElement("article");
+      card.className = "box-card";
+      card.innerHTML = `
+        <span class="tag">${box.tag} • ${box.pieces} piezas</span>
+        <h3>${box.name}</h3>
+        <div class="price-line">
+          <span class="badge-sale">Venta estimada: $${box.sale.toFixed(2)}</span>
+          <span class="badge-comm">Comisión vendedora: $${box.commission.toFixed(2)}</span>
+        </div>
+        <ul class="items-list">${box.items.map(i => `<li>${i}</li>`).join("")}</ul>
+      `;
+      boxesGrid.appendChild(card);
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${box.name}</strong></td>
+        <td>${box.pieces}</td>
+        <td>$${box.sale.toFixed(2)}</td>
+        <td>$${box.commission.toFixed(2)}</td>
+        <td><input type="number" min="0" max="20" value="${box.id === "max" ? 1 : 0}" class="qty-input" data-box="${box.id}" /></td>
+        <td class="sub-comm" data-sub="${box.id}">$0.00</td>
+      `;
+      calcBody.appendChild(tr);
+    });
+
+    function recalc() {
+      let pieces = 0, sale = 0, comm = 0;
+      document.querySelectorAll(".qty-input").forEach(inp => {
+        const qty = Math.max(0, parseInt(inp.value || "0", 10));
+        const box = BOXES.find(b => b.id === inp.dataset.box);
+        const subComm = qty * box.commission;
+        pieces += qty * box.pieces;
+        sale += qty * box.sale;
+        comm += subComm;
+        const cell = document.querySelector(`[data-sub="${box.id}"]`);
+        if (cell) cell.textContent = `$${subComm.toFixed(2)}`;
+      });
+      document.getElementById("totalPiezas").textContent = `Total piezas: ${pieces}`;
+      document.getElementById("totalVenta").textContent = `Venta estimada: $${sale.toFixed(2)}`;
+      document.getElementById("totalComision").textContent = `Tu comisión estimada: $${comm.toFixed(2)}`;
+    }
+    calcBody.addEventListener("input", recalc);
+    recalc();
+
+    const cats = ["Todos", "Maquillaje", "Perfumes", "Hogar"];
+    const filtersEl = document.getElementById("productFilters");
+    const productsGrid = document.getElementById("productsGrid");
+    let activeCat = "Todos";
+    function renderProducts() {
+      filtersEl.innerHTML = cats.map(c =>
+        `<button type="button" class="filter-chip ${c === activeCat ? "active" : ""}" data-cat="${c}">${c}</button>`
+      ).join("");
+      const list = activeCat === "Todos" ? PRODUCTS : PRODUCTS.filter(p => p.cat === activeCat);
+      productsGrid.innerHTML = list.map(p => `
+        <div class="delivery-card">
+          <span class="tag">${p.cat}</span>
+          <strong>${p.name}</strong>
+          <span style="font-size:0.84rem;color:var(--text-muted);">${p.box}</span>
+        </div>
+      `).join("");
+    }
+    filtersEl.addEventListener("click", e => {
+      if (e.target.dataset.cat) {
+        activeCat = e.target.dataset.cat;
+        renderProducts();
+      }
+    });
+    renderProducts();
+
+    const fields = ["fullName", "cedula", "phoneMain", "phoneAlt", "addressExact", "gpsLocation"];
+    const acceptTerms = document.getElementById("acceptTerms");
+    const contractStatus = document.getElementById("contractStatus");
+    let selfieDataUrl = "";
+    let cedulaDataUrl = "";
+
+    function saveDraft() {
+      const data = {};
+      fields.forEach(id => { data[id] = document.getElementById(id).value; });
+      data.accepted = acceptTerms.checked;
+      data.selfieDataUrl = selfieDataUrl;
+      data.cedulaDataUrl = cedulaDataUrl;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function loadDraft() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        fields.forEach(id => { if (data[id]) document.getElementById(id).value = data[id]; });
+        acceptTerms.checked = Boolean(data.accepted);
+        contractStatus.style.display = data.accepted ? "block" : "none";
+        if (data.selfieDataUrl) {
+          selfieDataUrl = data.selfieDataUrl;
+          document.getElementById("selfiePreview").innerHTML = `<img src="${selfieDataUrl}" alt="Selfie guardada" />`;
+        }
+        if (data.cedulaDataUrl) {
+          cedulaDataUrl = data.cedulaDataUrl;
+          document.getElementById("cedulaPreview").innerHTML = `<img src="${cedulaDataUrl}" alt="Cédula guardada" />`;
+        }
+      } catch (_) {}
+    }
+
+    fields.forEach(id => document.getElementById(id).addEventListener("input", saveDraft));
+    acceptTerms.addEventListener("change", () => {
+      contractStatus.style.display = acceptTerms.checked ? "block" : "none";
+      saveDraft();
+    });
+
+    function bindPreview(inputId, previewId, setter) {
+      document.getElementById(inputId).addEventListener("change", e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          setter(reader.result);
+          document.getElementById(previewId).innerHTML = `<img src="${reader.result}" alt="Vista previa" />`;
+          saveDraft();
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    bindPreview("selfieInput", "selfiePreview", v => { selfieDataUrl = v; });
+    bindPreview("cedulaInput", "cedulaPreview", v => { cedulaDataUrl = v; });
+
+    document.getElementById("gpsBtn").addEventListener("click", () => {
+      const gpsInput = document.getElementById("gpsLocation");
+      if (!navigator.geolocation) {
+        gpsInput.value = "Geolocalización no soportada en este equipo";
+        return;
+      }
+      gpsInput.value = "Obteniendo ubicación...";
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const { latitude, longitude } = pos.coords;
+          gpsInput.value = `${latitude.toFixed(6)}, ${longitude.toFixed(6)} (https://maps.google.com/?q=${latitude},${longitude})`;
+          saveDraft();
+        },
+        () => {
+          gpsInput.value = "Permiso denegado o sin señal GPS";
+        },
+        { enableHighAccuracy: true, timeout: 12000 }
+      );
+    });
+
+    const contractModal = document.getElementById("contractModal");
+    document.getElementById("openContractBtn").addEventListener("click", () => {
+      saveDraft();
+      contractModal.classList.add("open");
+    });
+    document.getElementById("closeContractBtn").addEventListener("click", () => contractModal.classList.remove("open"));
+    document.getElementById("acceptContractBtn").addEventListener("click", () => {
+      acceptTerms.checked = true;
+      contractStatus.style.display = "block";
+      saveDraft();
+      contractModal.classList.remove("open");
+      goToSection("registro");
+    });
+    document.getElementById("printContractBtn").addEventListener("click", () => window.print());
+
+    document.getElementById("clearDraftBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById("regForm").reset();
+      selfieDataUrl = "";
+      cedulaDataUrl = "";
+      contractStatus.style.display = "none";
+      document.getElementById("selfiePreview").innerHTML = "<span>Vista previa de selfie</span>";
+      document.getElementById("cedulaPreview").innerHTML = "<span>Vista previa de cédula</span>";
+    });
+
+    document.getElementById("regForm").addEventListener("submit", e => {
+      e.preventDefault();
+      if (!acceptTerms.checked) {
+        alert("Debes leer y aceptar el contrato antes de confirmar tu registro.");
+        contractModal.classList.add("open");
+        return;
+      }
+      saveDraft();
+      const lines = [
+        "*FICHA DE REGISTRO — 16:3 ($0 INVERSIÓN)*",
+        "Nombre: " + document.getElementById("fullName").value.trim(),
+        "Cédula: " + document.getElementById("cedula").value.trim(),
+        "Celular: " + document.getElementById("phoneMain").value.trim(),
+        "Secundario: " + (document.getElementById("phoneAlt").value.trim() || "N/A"),
+        "Dirección: " + document.getElementById("addressExact").value.trim(),
+        "GPS: " + (document.getElementById("gpsLocation").value.trim() || "No capturado"),
+        "Contrato: ACEPTADO",
+        "Nota: Adjuntar selfie y foto de cédula en este chat."
+      ];
+      const url = `https://wa.me/${WA_PHONE}?text=${encodeURIComponent(lines.join("\n"))}`;
+      window.open(url, "_blank", "noopener");
+    });
+
+    loadDraft();
+  </script>
+</body>
+</html>
